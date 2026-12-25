@@ -745,27 +745,19 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     await sleep(250);
   }
 
-  /* when nothing is left to build, arrows select finished blocks */
-  async function select(c, el) {
-    c.cur.style.opacity = 1;
-    selecting.add(el);
-    var r = pageRect(el), pad = 10;
-    var x = r.x - pad, y = r.y - pad, w = r.w + pad * 2, h = r.h + pad * 2;
-    move(c, x, y);
-    await sleep(1000);
-    await drag(c, x, y, w, h, false);
-    await sleep(rnd(900, 1700));
+  function hide(c) {
     c.box.style.opacity = 0;
-    selecting.delete(el);
-    await sleep(500);
+    c.cur.style.opacity = 0;
   }
 
-  async function roam(c) {
-    c.cur.style.opacity = 1;
-    c.cur.classList.add("quick");
-    move(c, rnd(20, layer.clientWidth - 40), scrollY + rnd(70, innerHeight - 90));
-    await sleep(rnd(800, 1600));
-    c.cur.classList.remove("quick");
+  /* Wait hidden until scrolling brings an unbuilt block into view.
+     Polling also covers resize / menu opening a new section. */
+  async function waitForWork() {
+    while (!nextBuild()) {
+      if (blocks.every(function (b) { return b.classList.contains("built"); })) return false;
+      await sleep(250);
+    }
+    return true;
   }
 
   async function life(c, i) {
@@ -781,8 +773,11 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     for (;;) {
       var el = nextBuild();
       if (el) { await build(c, el); continue; }
-      if (Math.random() < .3) { var s = pickBuilt(); if (s) { await select(c, s); continue; } }
-      await roam(c);
+      /* Design in view is complete: disappear instead of roaming/selecting.
+         Reappear only when scroll brings new unbuilt work into view,
+         build it, then hide again (build() already fades the cursor out). */
+      hide(c);
+      if (!await waitForWork()) return;
     }
   }
 
