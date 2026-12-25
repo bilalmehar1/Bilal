@@ -726,20 +726,27 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     claimed.add(el);
     var r = pageRect(el), pad = 6;
     var x = r.x - pad, y = r.y - pad, w = r.w + pad * 2, h = r.h + pad * 2;
+    var centerX = Math.max(0, innerWidth / 2 - 8);
+    var centerY = Math.max(0, scrollY + innerHeight / 2 - 10);
+    c.cur.style.opacity = 1;
+    move(c, centerX, centerY);
+    await sleep(180);
     move(c, x, y);
-    await sleep(750);
+    await sleep(780);
     await drag(c, x, y, w, h, true);
     await sleep(280);
     el.classList.add("built");
     root.classList.add("ready");
     await sleep(300);
     c.box.style.opacity = 0;
+    c.cur.style.opacity = 0;
     claimed.delete(el);
     await sleep(250);
   }
 
   /* when nothing is left to build, arrows select finished blocks */
   async function select(c, el) {
+    c.cur.style.opacity = 1;
     selecting.add(el);
     var r = pageRect(el), pad = 10;
     var x = r.x - pad, y = r.y - pad, w = r.w + pad * 2, h = r.h + pad * 2;
@@ -753,6 +760,7 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
   }
 
   async function roam(c) {
+    c.cur.style.opacity = 1;
     c.cur.classList.add("quick");
     move(c, rnd(20, layer.clientWidth - 40), scrollY + rnd(70, innerHeight - 90));
     await sleep(rnd(800, 1600));
@@ -777,7 +785,18 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     }
   }
 
-  for (var i = 0; i < COUNT; i++) life(make(colors[i % colors.length]), i);
+  var cursors = [];
+  for (var i = 0; i < COUNT; i++) {
+    var c = make(colors[i % colors.length]);
+    var centerX = Math.max(0, innerWidth / 2 - 8);
+    var centerY = Math.max(0, scrollY + innerHeight / 2 - 10);
+    move(c, centerX, centerY);
+    c.cur.style.opacity = 1;
+    cursors.push(c);
+  }
+  sleep(550).then(function () {
+    cursors.forEach(function (c, idx) { life(c, idx); });
+  });
 
   /* safety net: a block that stays on screen unbuilt for 14s is shown anyway */
   var seen = new Map();
