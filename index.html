@@ -173,11 +173,11 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; display: f
 
 /* arrows + wireframe boxes */
 #layer { position: absolute; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
-.cur { position: absolute; left: 0; top: 0; transition: transform .45s cubic-bezier(.45,.05,.25,1), opacity .25s; opacity: 0; visibility: hidden; will-change: transform; }
-.cur.drag { transition-duration: .45s; }
-.cur.quick { transition-duration: .55s; }
+.cur { position: absolute; left: 0; top: 0; transition: transform .56s cubic-bezier(.45,.05,.25,1), opacity .25s; opacity: 0; visibility: hidden; will-change: transform; }
+.cur.drag { transition-duration: .56s; }
+.cur.quick { transition-duration: .69s; }
 .cur svg { display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-.box { --c: #5b8cff; position: absolute; border: 1px dashed var(--c); opacity: 0; visibility: hidden; transition: width .45s cubic-bezier(.45,.05,.25,1), height .45s cubic-bezier(.45,.05,.25,1), opacity .25s; }
+.box { --c: #5b8cff; position: absolute; border: 1px dashed var(--c); opacity: 0; visibility: hidden; transition: width .56s cubic-bezier(.45,.05,.25,1), height .56s cubic-bezier(.45,.05,.25,1), opacity .25s; }
 .box.wf { border-style: solid; background: rgba(150,160,190,.13); }
 .box i { position: absolute; width: 7px; height: 7px; background: var(--bg); border: 1px solid var(--c); }
 .box i:nth-child(1) { left: -4px; top: -4px; } .box i:nth-child(2) { right: -4px; top: -4px; }
@@ -710,7 +710,7 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     c.cur.classList.add("drag");
     c.box.style.width = w + "px"; c.box.style.height = h + "px";
     move(c, x + w, y + h);
-    await sleep(480);
+    await sleep(600);
     c.cur.classList.remove("drag");
   }
 
@@ -723,17 +723,17 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     var centerY = Math.max(0, scrollY + innerHeight / 2 - 10);
     c.cur.style.visibility = "visible"; c.cur.style.opacity = 1;
     move(c, centerX, centerY);
-    await sleep(90);
+    await sleep(113);
     move(c, x, y);
-    await sleep(420);
+    await sleep(525);
     await drag(c, x, y, w, h, true);
-    await sleep(120);
+    await sleep(150);
     el.classList.add("built");
     root.classList.add("ready");
-    await sleep(180);
+    await sleep(225);
     hide(c);
     claimed.delete(el); active.delete(c);
-    await sleep(60);
+    await sleep(75);
   }
 
   function hide(c) {
@@ -759,9 +759,9 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     move(c, cx + rnd(-50, 50), cy + rnd(-40, 40));
     void c.cur.offsetWidth; c.cur.style.transition = "";
     c.cur.style.visibility = "visible"; c.cur.style.opacity = 1;
-    await sleep(450);
+    await sleep(563);
     move(c, rnd(30, layer.clientWidth - 50), scrollY + rnd(60, innerHeight - 80));
-    await sleep(450 + i * 40);
+    await sleep(563 + i * 50);
     for (;;) {
       var el = nextBuild();
       if (el) { await build(c, el); continue; }
@@ -782,7 +782,7 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     c.cur.style.visibility = "visible"; c.cur.style.opacity = 1;
     cursors.push(c);
   }
-  sleep(350).then(function () {
+  sleep(438).then(function () {
     cursors.forEach(function (c, idx) { life(c, idx); });
   });
 
