@@ -131,8 +131,9 @@ h1 span + span { color: var(--red); -webkit-text-stroke: 0; }
 }
 @media (max-width:520px) {
   .hero-title-row { align-items:flex-start; gap:16px; }
-  .hero-avatar { width: min(100%, 240px); }
-  .hero-title-row h1 { font-size:clamp(38px,11vw,58px); }
+  /* Mobile only: DP a bit smaller, BILAL TRICKS heading a bit bigger. */
+  .hero-avatar { width: min(100%, 170px); }
+  .hero-title-row h1 { font-size:clamp(56px,17vw,84px); }
 }
 
 /* stats: each tile carries its own rules so nothing shows before it is built */
