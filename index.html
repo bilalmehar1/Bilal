@@ -173,11 +173,11 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; display: f
 
 /* arrows + wireframe boxes */
 #layer { position: absolute; inset: 0; pointer-events: none; z-index: 100; overflow: hidden; }
-.cur { position: absolute; left: 0; top: 0; transition: transform .95s cubic-bezier(.45,.05,.25,1), opacity .4s; opacity: 0; will-change: transform; }
-.cur.drag { transition-duration: .8s; }
+.cur { position: absolute; left: 0; top: 0; transition: transform .45s cubic-bezier(.45,.05,.25,1), opacity .25s; opacity: 0; visibility: hidden; will-change: transform; }
+.cur.drag { transition-duration: .45s; }
 .cur.quick { transition-duration: .55s; }
 .cur svg { display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
-.box { --c: #5b8cff; position: absolute; border: 1px dashed var(--c); opacity: 0; transition: width .8s cubic-bezier(.45,.05,.25,1), height .8s cubic-bezier(.45,.05,.25,1), opacity .4s; }
+.box { --c: #5b8cff; position: absolute; border: 1px dashed var(--c); opacity: 0; visibility: hidden; transition: width .45s cubic-bezier(.45,.05,.25,1), height .45s cubic-bezier(.45,.05,.25,1), opacity .25s; }
 .box.wf { border-style: solid; background: rgba(150,160,190,.13); }
 .box i { position: absolute; width: 7px; height: 7px; background: var(--bg); border: 1px solid var(--c); }
 .box i:nth-child(1) { left: -4px; top: -4px; } .box i:nth-child(2) { right: -4px; top: -4px; }
@@ -669,11 +669,11 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
 
-  var claimed = new Set(), selecting = new Set();
+  var claimed = new Set(), active = new Set();
 
   function inView(el) {
     var r = el.getBoundingClientRect();
-    return r.width > 0 && r.bottom > 0 && r.top < innerHeight - 30;
+    return r.width > 0 && r.bottom > 40 && r.top < innerHeight - 80;
   }
   function nextBuild() {
     for (var i = 0; i < blocks.length; i++) {
@@ -681,14 +681,6 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
       if (!b.classList.contains("built") && !claimed.has(b) && inView(b)) return b;
     }
     return null;
-  }
-  function pickBuilt() {
-    var pool = blocks.filter(function (b) {
-      if (!b.classList.contains("built") || selecting.has(b)) return false;
-      var r = b.getBoundingClientRect();
-      return r.width > 60 && r.height > 24 && r.height < innerHeight * .8 && r.bottom > 80 && r.top < innerHeight - 80;
-    });
-    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
   }
   function pageRect(el) {
     var r = el.getBoundingClientRect();
@@ -713,42 +705,42 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     c.box.style.left = x + "px"; c.box.style.top = y + "px";
     c.box.style.width = "0px"; c.box.style.height = "0px";
     void c.box.offsetWidth; c.box.style.transition = "";
-    c.box.style.opacity = 1;
+    c.box.style.visibility = "visible"; c.box.style.opacity = 1;
     c.dim.textContent = Math.round(w) + " x " + Math.round(h);
     c.cur.classList.add("drag");
     c.box.style.width = w + "px"; c.box.style.height = h + "px";
     move(c, x + w, y + h);
-    await sleep(850);
+    await sleep(480);
     c.cur.classList.remove("drag");
   }
 
   /* wireframe box first, then the real block is written in */
   async function build(c, el) {
-    claimed.add(el);
+    claimed.add(el); active.add(c);
     var r = pageRect(el), pad = 6;
     var x = r.x - pad, y = r.y - pad, w = r.w + pad * 2, h = r.h + pad * 2;
     var centerX = Math.max(0, innerWidth / 2 - 8);
     var centerY = Math.max(0, scrollY + innerHeight / 2 - 10);
-    c.cur.style.opacity = 1;
+    c.cur.style.visibility = "visible"; c.cur.style.opacity = 1;
     move(c, centerX, centerY);
-    await sleep(180);
+    await sleep(90);
     move(c, x, y);
-    await sleep(780);
+    await sleep(420);
     await drag(c, x, y, w, h, true);
-    await sleep(280);
+    await sleep(120);
     el.classList.add("built");
     root.classList.add("ready");
-    await sleep(300);
-    c.box.style.opacity = 0;
-    c.cur.style.opacity = 0;
-    claimed.delete(el);
-    await sleep(250);
+    await sleep(180);
+    hide(c);
+    claimed.delete(el); active.delete(c);
+    await sleep(60);
   }
 
   function hide(c) {
-    c.box.style.opacity = 0;
-    c.cur.style.opacity = 0;
+    c.box.style.opacity = 0; c.box.style.visibility = "hidden";
+    c.cur.style.opacity = 0; c.cur.style.visibility = "hidden";
   }
+  function hideAll() { cursors.forEach(hide); }
 
   /* Wait hidden until scrolling brings an unbuilt block into view.
      Polling also covers resize / menu opening a new section. */
@@ -766,10 +758,10 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     c.cur.style.transition = "none";
     move(c, cx + rnd(-50, 50), cy + rnd(-40, 40));
     void c.cur.offsetWidth; c.cur.style.transition = "";
-    c.cur.style.opacity = 1;
-    await sleep(1300);
+    c.cur.style.visibility = "visible"; c.cur.style.opacity = 1;
+    await sleep(450);
     move(c, rnd(30, layer.clientWidth - 50), scrollY + rnd(60, innerHeight - 80));
-    await sleep(900 + i * 90);
+    await sleep(450 + i * 40);
     for (;;) {
       var el = nextBuild();
       if (el) { await build(c, el); continue; }
@@ -787,22 +779,29 @@ var CONTACT = { whatsapp: "https://wa.me/923298396162" };
     var centerX = Math.max(0, innerWidth / 2 - 8);
     var centerY = Math.max(0, scrollY + innerHeight / 2 - 10);
     move(c, centerX, centerY);
-    c.cur.style.opacity = 1;
+    c.cur.style.visibility = "visible"; c.cur.style.opacity = 1;
     cursors.push(c);
   }
-  sleep(550).then(function () {
+  sleep(350).then(function () {
     cursors.forEach(function (c, idx) { life(c, idx); });
   });
 
-  /* safety net: a block that stays on screen unbuilt for 14s is shown anyway */
+  /* safety net + hard cleanup: a block on screen unbuilt for 8s is shown
+     anyway; when nothing in view is left to build and no cursor is actively
+     building, EVERY cursor, selection box and size label is hidden.
+     When all blocks are built the whole layer is removed for good. */
   var seen = new Map();
-  setInterval(function () {
+  var watchdog = setInterval(function () {
     blocks.forEach(function (b) {
       if (b.classList.contains("built") || claimed.has(b) || !inView(b)) { seen.delete(b); return; }
       var t = seen.get(b) || Date.now(); seen.set(b, t);
-      if (Date.now() - t > 14000) { b.classList.add("built"); root.classList.add("ready"); }
+      if (Date.now() - t > 8000) { b.classList.add("built"); root.classList.add("ready"); }
     });
-  }, 1000);
+    if (blocks.every(function (b) { return b.classList.contains("built"); })) {
+      hideAll(); layer.style.display = "none"; clearInterval(watchdog); return;
+    }
+    if (!nextBuild() && active.size === 0) hideAll();
+  }, 400);
 })();
 </script>
 <!-- Bilal Tricks - 3D Double Arrow Custom Cursor -->
